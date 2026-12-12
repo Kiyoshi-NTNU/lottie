@@ -1,0 +1,547 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Noto+Sans+TC:wght@600;700;800&display=swap");
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  min-height: 240px;
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  overflow-x: hidden;
+}
+
+.rvp-stage {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  padding: 12px clamp(20px, 3vw, 50px) clamp(54px, 4vw, 80px) clamp(16px, 3vw, 48px);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: clamp(14px, 2vw, 32px);
+  background: transparent;
+}
+
+/* 進度條與圓形按鈕群組：往上移動約 30px，靠右貼近按鈕與右側角色 */
+.rvp-player-cluster {
+  flex: 1 1 auto;
+  max-width: 1360px;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: clamp(12px, 1.5vw, 24px);
+  transform: translateY(-30px);
+  background: transparent;
+}
+
+.rvp-progress-zone {
+  flex: 0 1 1280px;
+  width: min(1280px, 100%);
+  min-width: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: transparent;
+}
+
+/* 隱藏式字幕顯示區：相對於整個 stage 水平置中，使用相對單位自適應 */
+.rvp-caption-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(22px, 2.2vw, 36px);
+  min-height: 1.2em;
+  padding: 0 clamp(16px, 4vw, 80px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.rvp-caption-box {
+  max-width: 100%;
+  padding: 0 0.25em;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: #ffffff;
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-size: clamp(32px, 2.8vw, 45px);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.025em #09090b;
+  paint-order: stroke fill;
+  text-shadow:
+    0     0.03em 0.07em rgba(0, 0, 0, 0.95),
+    0.02em 0     0.05em rgba(0, 0, 0, 0.85),
+   -0.02em 0     0.05em rgba(0, 0, 0, 0.85),
+    0     0      0.24em rgba(255, 126, 179, 0.72),
+    0     0      0.48em rgba(142, 197, 252, 0.58);
+  transition: opacity 0.15s ease;
+}
+
+.rvp-caption-box.hidden,
+.rvp-caption-box:empty {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rvp-time-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 0;
+  line-height: 1.1;
+}
+
+.rvp-time-text {
+  font-size: clamp(12px, 1vw, 15px);
+  font-weight: 700;
+  color: #ff5e99;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.92);
+  font-variant-numeric: tabular-nums;
+}
+
+.rvp-progress-wrapper {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.rvp-progress-track {
+  position: relative;
+  width: 100%;
+  height: clamp(8px, 0.7vw, 12px);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1.5px solid #ffc2dc;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(255, 110, 165, 0.16);
+}
+
+.rvp-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff85b3 0%, #ff5c93 60%, #ffa372 100%);
+}
+
+.rvp-progress-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: clamp(16px, 1.2vw, 22px);
+  height: clamp(16px, 1.2vw, 22px);
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #ff5c93;
+  box-shadow: 0 3px 10px rgba(255, 92, 147, 0.45);
+  transform: translate(-50%, -50%);
+  transition: transform 0.12s ease;
+}
+
+.rvp-progress-wrapper:hover .rvp-progress-thumb,
+.rvp-progress-wrapper.dragging .rvp-progress-thumb {
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+/* 播放/暫停 與 隱藏式字幕 CC 圓形按鈕 */
+.rvp-circle-controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.1vw, 18px);
+  padding-bottom: 1px;
+  background: transparent;
+}
+
+.rvp-round-btn {
+  width: clamp(40px, 3vw, 52px);
+  height: clamp(40px, 3vw, 52px);
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(14px, 1.1vw, 18px);
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+}
+
+.rvp-round-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.rvp-round-btn:active {
+  transform: scale(0.95);
+}
+
+.rvp-play-btn {
+  background: linear-gradient(135deg, #ff7eb3 0%, #ff4d94 100%);
+  box-shadow: 0 6px 16px rgba(255, 77, 148, 0.36);
+}
+
+.rvp-play-btn.playing {
+  background: linear-gradient(135deg, #ff9a76 0%, #ff6f59 100%);
+  box-shadow: 0 6px 16px rgba(255, 111, 89, 0.36);
+}
+
+/* CC 隱藏式字幕按鈕（預設 ON 為亮藍，OFF 為灰階） */
+.rvp-cc-btn {
+  font-size: clamp(12px, 0.95vw, 15px);
+  letter-spacing: 0.03em;
+  background: linear-gradient(135deg, #8ec5fc 0%, #5e9eff 100%);
+  box-shadow: 0 6px 16px rgba(94, 158, 255, 0.34);
+}
+
+.rvp-cc-btn.off {
+  background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+  box-shadow: 0 4px 10px rgba(148, 163, 184, 0.28);
+  opacity: 0.85;
+}
+
+/* 右側角色畫布（原地左右鏡像 Flip） */
+.rvp-character-box {
+  flex: 0 0 auto;
+  width: clamp(120px, 14vw, 220px);
+  height: clamp(140px, 16vw, 220px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: transparent;
+}
+
+.rvp-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: transparent;
+  pointer-events: none;
+  transform: scaleX(-1);
+}
+
+/* =========================================================
+   題庫模式：1920x1080 透明畫布，刪除進度條/時間/按鈕/字幕，僅留右下角角色
+   ========================================================= */
+html.rvp-quiz-html,
+body.rvp-quiz-body {
+  width: 1920px;
+  height: 1080px;
+  min-height: 1080px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent !important;
+}
+
+.rvp-quiz-stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  background: transparent;
+  overflow: hidden;
+}
+
+.rvp-quiz-card {
+  position: absolute;
+  top: 76px;
+  left: 110px;
+  width: 1340px;
+  padding: 42px 52px;
+  border-radius: 28px;
+  background: rgba(24, 24, 27, 0.588);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  z-index: 10;
+}
+
+.rvp-quiz-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.rvp-quiz-badge {
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7eb3 0%, #ff4d94 100%);
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.rvp-quiz-progress {
+  color: #e4e4e7;
+}
+
+.rvp-quiz-question {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.45;
+  margin: 0 0 32px 0;
+  color: #ffffff;
+}
+
+.rvp-quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rvp-quiz-tf-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.rvp-quiz-opt-btn {
+  width: 100%;
+  padding: 20px 28px;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.rvp-quiz-tf-grid .rvp-quiz-opt-btn {
+  text-align: center;
+  font-size: 32px;
+  padding: 28px 24px;
+}
+
+.rvp-quiz-opt-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: rgba(255, 126, 179, 0.24);
+  border-color: #ff7eb3;
+}
+
+.rvp-quiz-opt-btn:disabled {
+  cursor: default;
+}
+
+.rvp-quiz-opt-btn.correct {
+  background: rgba(34, 197, 94, 0.28);
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+.rvp-quiz-opt-btn.wrong {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #f87171;
+  color: #fee2e2;
+}
+
+.rvp-quiz-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rvp-quiz-match-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.rvp-quiz-match-row.correct {
+  border-color: #4ade80;
+  background: rgba(34, 197, 94, 0.22);
+}
+
+.rvp-quiz-match-row.wrong {
+  border-color: #f87171;
+  background: rgba(239, 68, 68, 0.22);
+}
+
+.rvp-quiz-select {
+  min-width: 560px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 2px solid #ff7eb3;
+  background: #18181b;
+  color: #ffffff;
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-size: 25px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rvp-quiz-feedback {
+  margin-top: 26px;
+  padding: 20px 26px;
+  border-radius: 18px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.rvp-quiz-feedback.correct {
+  background: rgba(34, 197, 94, 0.24);
+  border: 2px solid #4ade80;
+  color: #dcfce7;
+}
+
+.rvp-quiz-feedback.wrong {
+  background: rgba(239, 68, 68, 0.24);
+  border: 2px solid #f87171;
+  color: #fee2e2;
+}
+
+.rvp-quiz-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.rvp-quiz-action-btn {
+  padding: 16px 36px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: linear-gradient(135deg, #ff7eb3 0%, #ff4d94 100%);
+  box-shadow: 0 8px 22px rgba(255, 77, 148, 0.38);
+  color: #ffffff;
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.rvp-quiz-action-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.rvp-quiz-result {
+  text-align: center;
+  padding: 36px 20px;
+}
+
+.rvp-quiz-result-title {
+  font-size: 40px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.rvp-quiz-result-score {
+  font-size: 96px;
+  font-weight: 800;
+  color: #ff7eb3;
+  line-height: 1.1;
+  margin: 16px 0 24px;
+}
+
+.rvp-quiz-result-detail {
+  font-size: 28px;
+  color: #e4e4e7;
+  margin-bottom: 32px;
+}
+
+/* 角色移至 1920x1080 頁面右下角 */
+.rvp-quiz-character-box {
+  position: absolute;
+  right: 36px;
+  bottom: 24px;
+  width: 340px;
+  height: 360px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: transparent;
+  pointer-events: none;
+  z-index: 20;
+}
+
+@media (max-width: 720px) {
+  .rvp-stage {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 2vw;
+    padding: 8px 3vw 36px 3vw;
+  }
+
+  .rvp-player-cluster {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 2vw;
+    transform: translateY(-16px);
+  }
+
+  .rvp-progress-zone {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 70px;
+  }
+
+  .rvp-time-text {
+    font-size: clamp(10px, 2.6vw, 12px);
+  }
+
+  .rvp-circle-controls {
+    gap: 1.5vw;
+  }
+
+  .rvp-round-btn {
+    width: clamp(30px, 7.5vw, 36px);
+    height: clamp(30px, 7.5vw, 36px);
+    font-size: clamp(11px, 2.8vw, 13px);
+  }
+
+  .rvp-cc-btn {
+    font-size: clamp(9px, 2.4vw, 11px);
+  }
+
+  .rvp-character-box {
+    width: clamp(68px, 17vw, 88px);
+    height: clamp(78px, 19.5vw, 102px);
+  }
+
+  .rvp-caption-row {
+    bottom: clamp(44px, 9.2vw, 60px);
+    padding: 0 3vw;
+  }
+
+  .rvp-caption-box {
+    font-size: clamp(14px, 3.4vw, 18px);
+    line-height: 1.12;
+  }
+}
